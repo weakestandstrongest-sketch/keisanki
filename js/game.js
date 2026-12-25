@@ -24,6 +24,7 @@ window.MS = window.MS || {};
       this.world = new MS.World(this.canvas);
       this.world.paused = true;
       this.world.maxBlobs = 120;
+      this.world.tint = 1;            // 数を見分けられるよう、こちらは色を濃いめに
       this.world.autoMerge = true;
       this.world.radiusFn = (v) => this.radius(v);
       this.world.hueFn = hueOf;
@@ -81,6 +82,7 @@ window.MS = window.MS || {};
     updateHud() {
       this.scoreEl.textContent = this.score.toLocaleString('en-US');
       this.bestEl.textContent = this.best.toLocaleString('en-US');
+      this.world.backdrop = this.score ? this.score.toLocaleString('en-US') : '';
       this.nextEl.textContent = this.next;
       this.nextEl.style.setProperty('--h', hueOf(this.next));
     }
@@ -167,40 +169,23 @@ window.MS = window.MS || {};
       g.save();
       // 危険ライン
       const warn = Math.min(1, this.danger / 2.5);
-      g.strokeStyle = warn > 0 ? `rgba(255,${120 - warn * 80},${170 - warn * 120},${0.5 + 0.5 * Math.abs(Math.sin(now / 120)) * warn})` : 'rgba(255,107,214,0.35)';
-      g.setLineDash([6, 8]);
-      g.lineWidth = 1.5;
+      g.strokeStyle = warn > 0 ? `rgba(255,${150 - warn * 60},${135 - warn * 60},${0.5 + 0.5 * Math.abs(Math.sin(now / 120)) * warn})` : 'rgba(255,255,255,0.16)';
+      g.setLineDash([2, 6]);
+      g.lineWidth = 1;
       g.beginPath(); g.moveTo(0, dy); g.lineTo(w.w, dy); g.stroke();
       g.setLineDash([]);
 
       if (!this.over) {
         const v = this.cur, r = this.radius(v), x = this.clampX(v), y = this.dropY;
         // 落ちる先のガイド
-        const lg = g.createLinearGradient(0, y, 0, w.h);
-        lg.addColorStop(0, `hsla(${hueOf(v)},100%,70%,0.35)`);
-        lg.addColorStop(1, `hsla(${hueOf(v)},100%,70%,0)`);
+        const lg = g.createLinearGradient(0, y + r, 0, w.h);
+        lg.addColorStop(0, 'rgba(255,255,255,0.28)');
+        lg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = lg;
-        g.fillRect(x - 1, y + r, 2, w.h - y - r);
-        // 持っている数
-        const ready = this.cooldown <= 0;
-        g.globalAlpha = ready ? 1 : 0.45;
-        const h = hueOf(v);
-        const rg = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r * 1.15);
-        rg.addColorStop(0, `hsla(${h},100%,92%,0.98)`);
-        rg.addColorStop(0.35, `hsla(${h},95%,68%,0.9)`);
-        rg.addColorStop(1, `hsla(${h + 28},85%,34%,0.92)`);
-        g.shadowColor = `hsla(${h},100%,62%,0.75)`;
-        g.shadowBlur = 20;
-        g.fillStyle = rg;
-        g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-        g.shadowBlur = 0;
-        g.fillStyle = 'rgba(255,255,255,0.3)';
-        g.beginPath(); g.ellipse(x - r * 0.33, y - r * 0.48, r * 0.3, r * 0.15, -0.55, 0, TAU); g.fill();
-        g.fillStyle = '#fff';
-        g.font = `700 ${Math.min(r * 0.62, (r * 1.6) / Math.max(1, String(v).length * 0.58))}px "Avenir Next", "Hiragino Sans", system-ui, sans-serif`;
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(v), x, y);
-      }
+        g.fillRect(x - 0.5, y + r + 4, 1, w.h - y - r);
+        // 持っている数 (描くのは World。ほかの粒と同じガラスになる)
+        w.held = MS.disc(x, y, r, v, hueOf(v), this.cooldown <= 0 ? 1 : 0.4);
+      } else w.held = null;
       g.restore();
     }
 

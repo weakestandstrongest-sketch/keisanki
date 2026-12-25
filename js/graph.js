@@ -12,7 +12,9 @@ window.MS = window.MS || {};
 (function (MS) {
   'use strict';
 
-  const COLORS = ['#ff5d73', '#5ef1ff', '#b48cff', '#6bff9e', '#ffd36b', '#ff8a3d', '#ff6bd6'];
+  // 前の色で保存した式も、いまの色で出す
+  const OLD = { '#ff5d73': '#ff7a80', '#5ef1ff': '#7cc7f5', '#b48cff': '#b3a4f0', '#6bff9e': '#86d9a4', '#ffd36b': '#ecd083', '#ff8a3d': '#f0a672', '#ff6bd6': '#ec9ccb' };
+  const COLORS = ['#ff7a80', '#7cc7f5', '#b3a4f0', '#86d9a4', '#ecd083', '#f0a672', '#ec9ccb'];
   const FUNCS = ['arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan', 'sqrt', 'cbrt', 'floor', 'round', 'sign', 'ceil', 'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'abs', 'log', 'exp', 'min', 'max', 'mod', 'ln'];
   const NAMES = FUNCS.concat(['pi', 'theta']);
   const KEY = 'mathscape-graph';
@@ -381,7 +383,7 @@ window.MS = window.MS || {};
       let s = null;
       try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
       if (!s || !Array.isArray(s.rows)) s = { rows: [{ text: 'y=x^2', color: COLORS[0] }, { text: '', color: COLORS[1] }], view: null, deg: false, grid: true };
-      s.rows.forEach((r, i) => { r.color = r.color || COLORS[i % COLORS.length]; r.id = r.id || Math.random().toString(36).slice(2); });
+      s.rows.forEach((r, i) => { r.color = OLD[r.color] || r.color || COLORS[i % COLORS.length]; r.id = r.id || Math.random().toString(36).slice(2); });
       return s;
     }
     save() { try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch (e) { /* いっぱい */ } }
@@ -519,12 +521,12 @@ window.MS = window.MS || {};
         let below = '';
         if (o.kind === 'param' && o.slider) {
           const v = o.value, lo = r.min !== undefined ? r.min : Math.min(-10, Math.floor(v)), hi = r.max !== undefined ? r.max : Math.max(10, Math.ceil(v));
-          below = `<div class="gr-slider"><small>${fmt(lo)}</small><input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 200}" value="${v}" data-i="${i}"><small>${fmt(hi)}</small><button type="button" class="gr-play${r.play ? ' on' : ''}" data-play="${i}" aria-label="動かす">${r.play ? '❚❚' : '▶'}</button></div>`;
+          below = `<div class="gr-slider"><small>${fmt(lo)}</small><input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 200}" value="${v}" data-i="${i}"><small>${fmt(hi)}</small><button type="button" class="gr-play${r.play ? ' on' : ''}" data-play="${i}" aria-label="動かす">${r.play ? '<svg class="ic" aria-hidden="true"><use href="#ic-pause"/></svg>' : '<svg class="ic" aria-hidden="true"><use href="#ic-play"/></svg>'}</button></div>`;
         }
         if (o.missing) below = `<div class="gr-miss">${o.missing.map((m) => `<button type="button" data-add="${m}">スライダーを作る：${m}</button>`).join('')}</div>`;
         el.innerHTML = `<button type="button" class="gr-dot" data-dot="${i}" aria-label="表示を切り替え">${drawable ? `<i class="k-${o.kind}"></i>` : `<b>${i + 1}</b>`}</button>`
           + `<div class="gr-main"><div class="gr-tx" data-row="${i}">${pretty(r.text, i === this.active ? this.caret : -1)}</div>${right}${below}</div>`
-          + `<button type="button" class="gr-del" data-del="${i}" aria-label="消す">✕</button>`;
+          + `<button type="button" class="gr-del" data-del="${i}" aria-label="消す"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button>`;
         return el;
       }));
       const on = this.list.children[this.active];
@@ -662,7 +664,7 @@ window.MS = window.MS || {};
     openKeys(on) {
       this.kbOpen = on;
       this.root.classList.toggle('kb-off', !on);
-      this.root.querySelector('#grFold').textContent = on ? '⌄' : '⌨';
+      this.root.querySelector('#grFold').innerHTML = `<svg class="ic" aria-hidden="true"><use href="#ic-${on ? 'down' : 'up'}"/></svg>`;
       this.renderKeys();
       requestAnimationFrame(() => { this.resize(); this.draw(); });
     }
@@ -783,7 +785,7 @@ window.MS = window.MS || {};
       const g = this.g, W = this.W, H = this.H, v = this.state.view;
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.fillStyle = '#05040c'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
       this.drawGrid();
       this.marks = [];
       const info = this.info || [];
@@ -803,7 +805,7 @@ window.MS = window.MS || {};
         if (o.kind === 'point' && isFinite(o.x) && isFinite(o.y)) {
           const x = this.sx(o.x), y = this.sy(o.y);
           g.fillStyle = c; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = '#05040c'; g.lineWidth = 2; g.stroke();
+          g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();
           this.label(x, y, `(${fmt(o.x, 4)}, ${fmt(o.y, 4)})`, c);
         }
       });
@@ -811,9 +813,9 @@ window.MS = window.MS || {};
       for (const m of this.marks) {
         const x = this.sx(m.x), y = this.sy(m.y);
         if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
-        g.fillStyle = '#9b97c9'; g.strokeStyle = '#05040c'; g.lineWidth = 2;
+        g.fillStyle = '#98989f'; g.strokeStyle = '#000'; g.lineWidth = 2;
         g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill(); g.stroke();
-        if (this.labels.has(m.x.toFixed(9) + ',' + m.y.toFixed(9))) this.label(x, y, `${m.what}  (${fmt(m.x, 4)}, ${fmt(m.y, 4)})`, '#ece9ff');
+        if (this.labels.has(m.x.toFixed(9) + ',' + m.y.toFixed(9))) this.label(x, y, `${m.what}  (${fmt(m.x, 4)}, ${fmt(m.y, 4)})`, '#f5f5f7');
       }
       if (this.trace && this.visible(this.trace.i)) {
         const t = this.trace, c = this.state.rows[t.i].color, x = this.sx(t.x), y = this.sy(t.y);
@@ -829,9 +831,9 @@ window.MS = window.MS || {};
       let lx = x + 10, ly = y - h - 8;
       if (lx + w > this.W - 4) lx = x - w - 10;
       if (ly < 4) ly = y + 10;
-      g.fillStyle = 'rgba(11,10,20,.88)'; g.strokeStyle = c; g.lineWidth = 1;
+      g.fillStyle = 'rgba(20,20,22,.9)'; g.strokeStyle = c; g.lineWidth = 1;
       g.beginPath(); if (g.roundRect) g.roundRect(lx, ly, w, h, 8); else g.rect(lx, ly, w, h); g.fill(); g.stroke();
-      g.fillStyle = '#ece9ff'; g.textBaseline = 'middle'; g.fillText(text, lx + 7, ly + h / 2 + 0.5);
+      g.fillStyle = '#f5f5f7'; g.textBaseline = 'middle'; g.fillText(text, lx + 7, ly + h / 2 + 0.5);
     }
     gridStep() {
       const v = this.state.view, target = 90 / v.s;
@@ -848,15 +850,15 @@ window.MS = window.MS || {};
         for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) { const py = Math.round(this.sy(y)) + 0.5; g.moveTo(0, py); g.lineTo(W, py); }
         g.stroke();
       };
-      if (this.state.grid) { lines(minor, 'rgba(150,130,255,.07)', 1); lines(major, 'rgba(150,130,255,.17)', 1); }
+      if (this.state.grid) { lines(minor, 'rgba(255,255,255,.05)', 1); lines(major, 'rgba(255,255,255,.12)', 1); }
       // 軸
       const ax = this.sx(0), ay = this.sy(0);
-      g.strokeStyle = 'rgba(236,233,255,.75)'; g.lineWidth = 1.5; g.beginPath();
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.5; g.beginPath();
       if (ax >= 0 && ax <= W) { g.moveTo(ax, 0); g.lineTo(ax, H); }
       if (ay >= 0 && ay <= H) { g.moveTo(0, ay); g.lineTo(W, ay); }
       g.stroke();
       // 目盛りの数
-      g.font = '11.5px "SF Mono", ui-monospace, Menlo, monospace'; g.fillStyle = 'rgba(200,196,240,.85)';
+      g.font = '11.5px "SF Mono", ui-monospace, Menlo, monospace'; g.fillStyle = 'rgba(152,152,159,1)';
       const lx = Math.min(W - 6, Math.max(6, ax)), ly = Math.min(H - 8, Math.max(8, ay));
       const nf = (v) => fmt(Math.abs(v) < major / 1e6 ? 0 : v, 6);
       g.textAlign = 'center'; g.textBaseline = ay > H - 24 ? 'bottom' : 'top';

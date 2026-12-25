@@ -112,17 +112,17 @@ window.MS = window.MS || {};
             const d1 = Math.min(1, d0 + 0.04 + 0.25 * speed * s.s * 0.4);
             const x0 = cx + Math.cos(s.a) * R * d0 * d0, y0 = cy + Math.sin(s.a) * R * d0 * d0;
             const x1 = cx + Math.cos(s.a) * R * d1 * d1, y1 = cy + Math.sin(s.a) * R * d1 * d1;
-            g.strokeStyle = `hsla(${s.hue},100%,80%,${0.75 * fade * d0})`;
+            g.strokeStyle = `hsla(0,0%,100%,${0.75 * fade * d0})`;
             g.lineWidth = 0.6 + 1.6 * d0;
             g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
           }
           const cg = g.createRadialGradient(cx, cy, 1, cx, cy, 60 + 120 * span(t, 0.6, 1.15));
           cg.addColorStop(0, `rgba(255,255,255,${0.9 * fade * span(t, 0.3, 1.1)})`);
-          cg.addColorStop(1, 'rgba(160,140,255,0)');
+          cg.addColorStop(1, 'rgba(255,255,255,0)');
           g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, 180, 0, TAU); g.fill();
         }
         const flash = Math.max(0, 1 - Math.abs(t - 1.18) * 5);
-        if (flash > 0) { g.fillStyle = `rgba(230,240,255,${flash * 0.55})`; g.fillRect(0, 0, h.w, h.h); }
+        if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.55})`; g.fillRect(0, 0, h.w, h.h); }
         g.restore();
       },
     },

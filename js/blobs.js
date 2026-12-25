@@ -64,6 +64,11 @@ window.MS = window.MS || {};
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
+      this.glass = MS.Glass ? new MS.Glass(canvas) : null; // うしろを曲げて透かすガラス。使えなければ 2D で描く
+      this.floorPad = 4;      // 床の下のあき (映りこみが見える幅)
+      this.tint = 0.46;       // 数の種類の色の濃さ
+      this.front = null;      // 計算をえらぶあいだ、上に重ねて見せる粒
+      this.backdrop = '';     // うしろに大きく置く数
       this.blobs = [];
       this.gravity = true;
       this.grab = null;
@@ -72,7 +77,6 @@ window.MS = window.MS || {};
       this.w = 0; this.h = 0;
       this.time = 0;
       this.resize();
-      for (let i = 0; i < 70; i++) this.particles.push(this.newParticle(true));
       window.addEventListener('resize', () => this.resize());
       this._last = performance.now();
       this._acc = 0;
@@ -104,6 +108,7 @@ window.MS = window.MS || {};
       this.w = Math.max(10, r.width); this.h = Math.max(10, r.height);
       this.canvas.width = Math.round(this.w * dpr);
       this.canvas.height = Math.round(this.h * dpr);
+      if (this.glass) this.glass.resize(this.w, this.h, dpr);
       // 画面サイズが縮んだらぷにを内側へ
       if (ow && oh) {
         for (const b of this.blobs) {
@@ -112,17 +117,6 @@ window.MS = window.MS || {};
           if (dx || dy) for (const p of b.pts) { p.x += dx; p.y += dy; p.ox += dx; p.oy += dy; }
         }
       }
-    }
-
-    newParticle(anyY) {
-      return {
-        x: Math.random() * this.w,
-        y: anyY ? Math.random() * this.h : this.h + 10,
-        v: 6 + Math.random() * 22,
-        r: Math.random() * 1.6 + 0.3,
-        hue: Math.random() < 0.5 ? 280 : 190,
-        a: Math.random() * 0.5 + 0.15,
-      };
     }
 
     add(x, y, value, opt) {
@@ -135,7 +129,7 @@ window.MS = window.MS || {};
       x = Math.max(m, Math.min(this.w - m, x));
       y = Math.max(opt.r ? -opt.r : 40, Math.min(this.h - m, y));
       // 小さな画面ではぷにも小さめに
-      const k = Math.max(0.62, Math.min(1, Math.min(this.w, this.h * 1.4) / 760));
+      const k = Math.max(0.76, Math.min(1, Math.min(this.w, this.h * 1.4) / 760));
       const b = new Blob(x, y, v, Object.assign({ k }, opt));
       this.blobs.push(b);
       while (this.blobs.filter(o => !o.dying).length > this.maxBlobs) {
@@ -165,9 +159,9 @@ window.MS = window.MS || {};
     }
 
     burst(x, y, hue) {
-      for (let i = 0; i < 26; i++) {
-        const a = Math.random() * TAU, s = 60 + Math.random() * 220;
-        this.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, r: Math.random() * 2 + 1, hue, a: 1, spark: true });
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * TAU, s = 50 + Math.random() * 150;
+        this.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, r: Math.random() * 1.1 + 0.5 });
       }
     }
 
@@ -236,7 +230,7 @@ window.MS = window.MS || {};
       const SUB = 2;
       const g = this.gravity ? 1500 : 0;
       const h = dt / SUB;
-      const floor = this.h - 4;
+      const floor = this.h - this.floorPad;
 
       for (let s = 0; s < SUB; s++) {
         // --- スケール (ぷるん) & 積分 ---
@@ -272,16 +266,9 @@ window.MS = window.MS || {};
       this.blobs = this.blobs.filter(b => !(b.dying && b.scale < 0.12));
       if (this.autoMerge) this.checkMerges();
 
-      // 背景の粒子
-      for (const p of this.particles) {
-        if (p.spark) {
-          p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; p.life -= dt * 1.6;
-        } else {
-          p.y -= p.v * dt;
-          if (p.y < -10) Object.assign(p, this.newParticle(false));
-        }
-      }
-      this.particles = this.particles.filter(p => !p.spark || p.life > 0);
+      // 合体したときのしぶき
+      for (const p of this.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; p.life -= dt * 1.8; }
+      this.particles = this.particles.filter(p => p.life > 0);
     }
 
     solveBlob(b) {
@@ -301,7 +288,7 @@ window.MS = window.MS || {};
       const th = Math.atan2(ss, sc);
       const ct = Math.cos(th), st = Math.sin(th);
       const grabbed = this.grab && this.grab.blob === b;
-      const k = b.dying ? 0.3 : grabbed ? 0.018 : 0.028;
+      const k = b.dying ? 0.3 : grabbed ? 0.028 : 0.046;
       for (let i = 0; i < N; i++) {
         const rx = COS[i] * ct - SIN[i] * st, ry = COS[i] * st + SIN[i] * ct;
         const p = pts[i];
@@ -416,94 +403,71 @@ window.MS = window.MS || {};
 
     /* ---------- 描画 ---------- */
     draw() {
-      const ctx = this.ctx;
+      const ctx = this.ctx, gl = this.glass && this.glass.ok;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.clearRect(0, 0, this.w, this.h);
+      if (gl) {
+        ctx.clearRect(0, 0, this.w, this.h);
+        this.glass.setText(this.backdrop);
+        // held: ゲームで手に持っている粒 (まだ世界には入っていない)
+        this.glass.draw(this.held ? this.blobs.concat(this.held) : this.blobs, this.grab ? this.grab.blob : this.front, this.floorPad > 8 ? this.h - this.floorPad : 0, this.tint);
+      } else {
+        MS.paintBackdrop(ctx, this.w, this.h, this.dpr, '', this.backdrop, 1);
+        for (const b of this.blobs) this.drawPlain(b);
+        if (this.held) this.drawPlain(this.held);
+      }
 
-      // 粒子
       for (const p of this.particles) {
-        const a = p.spark ? Math.max(0, p.life) : p.a;
-        ctx.fillStyle = `hsla(${p.hue},100%,75%,${a})`;
+        ctx.fillStyle = `rgba(255,255,255,${Math.max(0, p.life) * 0.8})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
       }
 
-      // 床の光
-      const fy = this.h - 3;
-      const lg = ctx.createLinearGradient(0, 0, this.w, 0);
-      lg.addColorStop(0, 'rgba(120,90,255,0)');
-      lg.addColorStop(0.5, 'rgba(160,140,255,0.55)');
-      lg.addColorStop(1, 'rgba(80,230,255,0)');
-      ctx.strokeStyle = lg; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(this.w, fy); ctx.stroke();
-
-      // 影
-      for (const b of this.blobs) {
-        const dist = fy - (b.cy + b.R);
-        if (dist > 260) continue;
-        const a = 0.28 * (1 - Math.max(0, dist) / 260) * Math.min(1, b.scale);
-        ctx.fillStyle = `hsla(${b.hue},100%,60%,${a})`;
-        ctx.beginPath();
-        ctx.ellipse(b.cx, fy, b.R * (1 + Math.max(0, dist) / 400), 5, 0, 0, TAU);
-        ctx.fill();
-      }
-
-      // 結合線 (つかんでいるぷに と ドロップ先)
+      // 重ねると計算できる相手を、細い輪で囲む
       if (this.grab && this.highlight) {
-        const a = this.grab.blob, b = this.highlight;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.setLineDash([4, 6]);
-        ctx.lineDashOffset = -this.time * 40;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(b.cx, b.cy, b.R + 10, 0, TAU); ctx.stroke();
-        ctx.restore();
+        const b = this.highlight;
+        ctx.strokeStyle = `rgba(255,255,255,${0.55 + 0.25 * Math.sin(this.time * 5)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(b.cx, b.cy, b.R + 7, 0, TAU); ctx.stroke();
       }
 
-      for (const b of this.blobs) this.drawBlob(b);
+      const top = this.grab ? this.grab.blob : this.front;
+      for (const b of this.blobs) if (b !== top) this.drawLabel(b, top);
+      if (this.held) this.drawLabel(this.held);
+      if (top) this.drawLabel(top);
     }
 
-    drawBlob(b) {
-      const ctx = this.ctx;
-      const pts = b.pts;
-      const R = b.R;
-      const { cx, cy, hue } = b;
-      if (R < 2) return;
-
-      ctx.save();
+    outline(b) {
+      const ctx = this.ctx, pts = b.pts, last = pts[N - 1], first = pts[0];
       ctx.beginPath();
-      const last = pts[N - 1], first = pts[0];
       ctx.moveTo((last.x + first.x) / 2, (last.y + first.y) / 2);
       for (let i = 0; i < N; i++) {
         const p = pts[i], q = pts[(i + 1) % N];
         ctx.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2);
       }
       ctx.closePath();
+    }
 
-      const g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.42, R * 0.05, cx, cy, R * 1.15);
-      g.addColorStop(0, `hsla(${hue},100%,92%,0.98)`);
-      g.addColorStop(0.35, `hsla(${hue},95%,68%,0.9)`);
-      g.addColorStop(1, `hsla(${hue + 28},85%,34%,0.92)`);
-      ctx.shadowColor = `hsla(${hue},100%,62%,0.75)`;
-      ctx.shadowBlur = this.grab && this.grab.blob === b ? 34 : 22;
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = `hsla(${hue},100%,88%,0.75)`;
-      ctx.stroke();
-
-      // つや
-      ctx.clip();
-      ctx.fillStyle = 'rgba(255,255,255,0.32)';
-      ctx.beginPath();
-      ctx.ellipse(cx - R * 0.33, cy - R * 0.48, R * 0.3, R * 0.15, -0.55, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.beginPath();
-      ctx.arc(cx + R * 0.42, cy - R * 0.3, R * 0.06, 0, TAU);
-      ctx.fill();
+    /** WebGL が使えないとき: 曲げずに、ふちの光だけでガラスに見せる */
+    drawPlain(b) {
+      const ctx = this.ctx, { cx, cy, R, hue } = b;
+      if (R < 2) return;
+      ctx.save();
+      if (b.alpha != null) ctx.globalAlpha = b.alpha;
+      this.outline(b);
+      const g = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.02);
+      g.addColorStop(0, 'rgba(255,255,255,0.03)'); g.addColorStop(0.8, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(255,255,255,0.24)');
+      ctx.fillStyle = g; ctx.fill();
+      const c = ctx.createRadialGradient(cx + R * 0.45, cy + R * 0.68, 0, cx + R * 0.45, cy + R * 0.68, R * 0.8);
+      c.addColorStop(0, `hsla(${hue},78%,62%,${0.5 * this.tint})`); c.addColorStop(1, `hsla(${hue},78%,62%,0)`);
+      ctx.fillStyle = c; ctx.fill();
+      const e = ctx.createLinearGradient(cx - R * 0.55, cy - R * 0.84, cx + R * 0.55, cy + R * 0.84);
+      e.addColorStop(0, 'rgba(255,255,255,0.9)'); e.addColorStop(0.5, 'rgba(255,255,255,0.12)'); e.addColorStop(1, 'rgba(255,255,255,0.55)');
+      ctx.strokeStyle = e; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.restore();
+    }
 
+    drawLabel(b, top) {
+      const ctx = this.ctx, pts = b.pts, R = b.R;
+      if (R < 6) return;
       // 形の伸び縮みに合わせて文字もつぶれる
       let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
       for (const p of pts) {
@@ -513,21 +477,25 @@ window.MS = window.MS || {};
       const sx = Math.max(0.6, Math.min(1.5, (maxx - minx) / (2 * R)));
       const sy = Math.max(0.6, Math.min(1.5, (maxy - miny) / (2 * R)));
       const label = b.label;
-      const fs = Math.min(R * 0.62, (R * 1.6) / Math.max(1, label.length * 0.58));
+      const fs = Math.min(R * 0.68, (R * 1.5) / Math.max(1, label.length * 0.58));
       ctx.save();
+      ctx.globalAlpha = (b.alpha == null ? 1 : b.alpha) * Math.min(1, b.scale * 1.4);
+      // 上にほかの粒が重なっているあいだは、文字どうしがぶつからないよう薄くする
+      if (top) { const d = Math.hypot(top.cx - b.cx, top.cy - b.cy) / (top.R + R); ctx.globalAlpha *= Math.max(0.18, Math.min(1, (d - 0.35) / 0.6)); }
       ctx.translate((minx + maxx) / 2, (miny + maxy) / 2);
       ctx.scale(sx, sy);
-      ctx.font = `700 ${fs}px "Avenir Next", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
+      ctx.font = `500 ${fs}px "SF Pro Display", -apple-system, "Helvetica Neue", "Inter", "Hiragino Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(20,8,60,0.35)';
-      ctx.fillText(label, 0, 2);
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6 * this.dpr;
       ctx.fillStyle = '#fff';
-      ctx.fillText(label, 0, 0);
+      ctx.fillText(label, 0, fs * 0.03);
       ctx.restore();
     }
   }
 
+  /** 動かない、まんまるの粒 (描くためだけのもの) */
+  MS.disc = (x, y, r, v, hue, alpha) => ({ cx: x, cy: y, R: r, hue, alpha, scale: 1, label: MS.short(v), pts: COS.map((c, i) => ({ x: x + c * r, y: y + SIN[i] * r })) });
   MS.Blob = Blob;
   MS.World = World;
   MS.blobHue = hueFor;

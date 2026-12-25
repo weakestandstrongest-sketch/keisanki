@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mathspace</title>
   <meta name="description" content="数字・数式・条件・可能性を自由に操作できる、自分だけの計算空間。">
-  <meta name="theme-color" content="#020205">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,52 +18,65 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mathspace">
-  <link rel="stylesheet" href="style.css?v=202611050526">
+  <link rel="stylesheet" href="style.css?v=202612250144">
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true">
     <canvas></canvas>
     <div class="intro-logo">
-      <div class="il-name"><span>M</span><span>A</span><span>T</span><span>H</span><span>S</span><span>P</span><span>A</span><span>C</span><span>E</span></div>
-      <div class="il-tag">A new way to interact with numbers.</div>
+      <div class="il-name"><span>M</span><span>a</span><span>t</span><span>h</span><span>s</span><span>p</span><span>a</span><span>c</span><span>e</span></div>
     </div>
     <div class="intro-skip">タップでスキップ</div>
   </div>
 
-  <div class="bg" aria-hidden="true">
-    <div class="stars"></div>
-    <div class="platform"><div class="grid"></div><div class="rim"></div></div>
-  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7M10.3 10.5v5.5M13.7 10.5v5.5"/></symbol>
+    <symbol id="ic-help" viewBox="0 0 24 24"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.3M12 17.6v.1"/></symbol>
+    <symbol id="ic-clock" viewBox="0 0 24 24"><path d="M4.6 9.2A8 8 0 1 1 4 12M4.3 5v4.3h4.3M12 8v4.3l3 1.8"/></symbol>
+    <symbol id="ic-look" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.8"/><path d="M15.2 15.2l4.3 4.3"/></symbol>
+    <symbol id="ic-drop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M7.9 10.2a4.8 4.8 0 0 1 3-2.6"/></symbol>
+    <symbol id="ic-swap" viewBox="0 0 24 24"><path d="M5 9h13.5M15 5.5L18.5 9 15 12.5M19 15.5H5.5M9 12l-3.5 3.5L9 19"/></symbol>
+    <symbol id="ic-again" viewBox="0 0 24 24"><path d="M19.4 9.2A8 8 0 1 0 20 12M19.7 5v4.3h-4.3"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.7" cy="16.5" r="2.2"/></symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></symbol>
+    <symbol id="ic-undo" viewBox="0 0 24 24"><path d="M8.5 5L4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="ic-redo" viewBox="0 0 24 24"><path d="M15.5 5l4 4-4 4M19 9h-9a5 5 0 0 0 0 10h3"/></symbol>
+    <symbol id="ic-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="ic-up" viewBox="0 0 24 24"><path d="M6 14.5l6-6 6 6"/></symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5.8v12.4L18 12z" fill="currentColor"/></symbol>
+    <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11" stroke-width="2.6"/></symbol>
+  </defs></svg>
 
   <header class="top">
-    <div class="brand">
-      <span class="logo">MATHSPACE</span>
-      <span class="tag">A new way to interact with numbers.</span>
-    </div>
+    <div class="brand"><span class="logo">Mathspace</span></div>
     <div class="tools">
-      <button type="button" id="btnGame" class="tbtn game-btn" title="2ⁿ DROP で遊ぶ">▶ 2ⁿ DROP</button>
-      <button type="button" id="btnHolo" class="tbtn holo-btn" aria-pressed="false" title="ホログラム表示">◇ ホログラム</button>
-      <button type="button" id="btnGraph" class="tbtn graph-btn" title="グラフ" aria-label="グラフ"><i>f</i>(x)</button>
-      <button type="button" id="btnGravity" class="tbtn" aria-pressed="false" title="重力のオン/オフ">⟡ 無重力</button>
-      <button type="button" id="btnSpawn" class="tbtn" title="ぷにを出す">＋ ぷに</button>
-      <button type="button" id="btnClear" class="tbtn" title="ぷにを全部消す">全部消す</button>
-      <button type="button" id="btnHelp" class="tbtn round" aria-label="使い方">?</button>
+      <button type="button" id="btnGame" class="tbtn" title="2ⁿ DROP で遊ぶ">2ⁿ DROP</button>
+      <button type="button" id="btnHolo" class="tbtn" aria-pressed="false" title="ホログラム表示">ホログラム</button>
+      <button type="button" id="btnGraph" class="tbtn" title="グラフ" aria-label="グラフ"><i>f</i>(x)</button>
+      <button type="button" id="btnGravity" class="tbtn" aria-pressed="false" title="重力のオン/オフ">無重力</button>
+      <span class="tgap" aria-hidden="true"></span>
+      <button type="button" id="btnSpawn" class="tbtn round" title="ぷにを出す" aria-label="ぷにを出す"><svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg></button>
+      <button type="button" id="btnClear" class="tbtn round" title="ぷにを全部消す" aria-label="ぷにを全部消す"><svg class="ic" aria-hidden="true"><use href="#ic-trash"/></svg></button>
+      <button type="button" id="btnHelp" class="tbtn round" aria-label="使い方"><svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg></button>
     </div>
   </header>
 
   <main class="layout">
     <section class="panel calc" id="calc" aria-label="計算機">
       <div class="sheet-handle" id="sheetHandle" role="button" tabindex="0" aria-label="計算機を開く/閉じる">
-        <span></span><small><b class="up">↑ 引っ張ると計算機</b><b class="down">↓ 下げると空間へ</b></small>
+        <span></span>
       </div>
       <div class="display">
-        <button type="button" class="hist-btn" id="btnHistory" aria-label="履歴を開く" aria-expanded="false">🕘<span id="histCount"></span></button>
+        <button type="button" class="hist-btn" id="btnHistory" aria-label="履歴を開く" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg><span id="histCount"></span></button>
         <div class="expr" id="expr">&nbsp;</div>
         <div class="result" id="result" role="button" tabindex="0" title="タップで分析 / ドラッグで空間へ">0</div>
       </div>
       <div class="display-actions">
-        <button type="button" class="btn" id="btnInspect">🔍 この数を調べる</button>
-        <button type="button" class="btn glow" id="btnPuni">◉ ぷに化</button>
+        <button type="button" class="btn" id="btnInspect">この数を調べる</button>
+        <button type="button" class="btn glow" id="btnPuni">ぷに化</button>
       </div>
       <div class="keys" id="keys"></div>
       <div class="hist-panel" id="histPanel" hidden>
@@ -71,7 +84,7 @@
           <b>履歴</b>
           <span class="hp-note">タップで式を計算機に戻す</span>
           <button type="button" class="hp-clear" id="histClear">消す</button>
-          <button type="button" class="hp-close" id="histClose" aria-label="履歴を閉じる">✕</button>
+          <button type="button" class="hp-close" id="histClose" aria-label="履歴を閉じる"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button>
         </div>
         <div class="hp-list" id="histList"></div>
       </div>
@@ -84,19 +97,19 @@
     <section class="stage" id="stage" aria-label="計算空間">
       <canvas id="space"></canvas>
       <canvas id="holo" hidden></canvas>
-      <button type="button" class="holo-close" id="holoClose" aria-label="ホログラムを閉じる">✕</button>
+      <button type="button" class="holo-close" id="holoClose" aria-label="ホログラムを閉じる"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button>
       <div class="holo-hud" id="holoHud" hidden>
-        <div class="holo-read"><span>FOCUS</span><b id="holoFocus">100</b></div>
+        <div class="holo-read"><span>選んでいる数</span><b id="holoFocus">100</b></div>
         <div class="holo-tip">結晶をタップで選ぶ · ドラッグで回転 · 計算すると結果が映る</div>
         <div class="holo-acts">
-          <button type="button" class="btn holo-tilt" id="holoTilt" aria-pressed="false">📱 傾き</button>
-          <button type="button" class="btn" id="holoInspect">🔍 調べる</button>
-          <button type="button" class="btn glow" id="holoBack">◉ ぷに空間へ</button>
+          <button type="button" class="btn holo-tilt" id="holoTilt" aria-pressed="false">傾き</button>
+          <button type="button" class="btn" id="holoInspect">調べる</button>
+          <button type="button" class="btn glow" id="holoBack">ぷに空間へ</button>
         </div>
       </div>
       <div class="hint" id="hint">
-        <span><b>ぷに</b>をタップ → その数を調べる</span>
-        <span>ぷにを<b>別のぷにに重ねる</b> → その場で計算</span>
+        <span>タップで、その数を調べる</span>
+        <span>重ねると、その場で計算</span>
       </div>
       <div class="trash" id="trash" aria-hidden="true">ここに捨てる</div>
       <div class="op-picker" id="opPicker" hidden></div>
@@ -108,19 +121,19 @@
   <section class="game" id="game" hidden aria-label="2ⁿ DROP" tabindex="-1">
     <div class="g-top">
       <div class="g-title"><b>2ⁿ DROP</b><small>同じ数をくっつけて、大きな 2 の累乗へ</small></div>
-      <button type="button" class="g-close" id="gClose" aria-label="ゲームを閉じる">✕</button>
+      <button type="button" class="g-close" id="gClose" aria-label="ゲームを閉じる"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button>
     </div>
     <div class="g-hud">
-      <div><span>SCORE</span><b id="gScore">0</b></div>
-      <div><span>BEST</span><b id="gBest">0</b></div>
-      <div class="g-next"><span>NEXT</span><i id="gNext">2</i></div>
-      <button type="button" class="btn" id="gRestart">↻ 最初から</button>
+      <div><span>スコア</span><b id="gScore">0</b></div>
+      <div><span>ベスト</span><b id="gBest">0</b></div>
+      <div class="g-next"><span>つぎ</span><i id="gNext">2</i></div>
+      <button type="button" class="btn" id="gRestart">最初から</button>
     </div>
     <div class="g-box">
       <canvas id="gameCanvas"></canvas>
       <div class="g-over" id="gOver" hidden>
         <div class="g-over-card panel">
-          <h2>GAME OVER</h2>
+          <h2>おしまい</h2>
           <dl>
             <dt>スコア</dt><dd id="gFinal">0</dd>
             <dt>いちばん大きい数</dt><dd id="gMax">2</dd>
@@ -135,9 +148,9 @@
 
   <section class="graph" id="graph" hidden aria-label="グラフ">
     <div class="gr-top">
-      <button type="button" class="g-close gr-close" id="grClose" aria-label="グラフを閉じる">✕</button>
-      <div class="g-title"><b>GRAPH</b><small>式を書くと、その場で線になる</small></div>
-      <button type="button" class="gr-ibtn" id="grSet" aria-label="設定と例">⚙</button>
+      <button type="button" class="g-close gr-close" id="grClose" aria-label="グラフを閉じる"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button>
+      <div class="g-title"><b>グラフ</b><small>式を書くと、その場で線になる</small></div>
+      <button type="button" class="gr-ibtn" id="grSet" aria-label="設定と例"><svg class="ic" aria-hidden="true"><use href="#ic-gear"/></svg></button>
       <div class="gr-menu panel" id="grMenu" hidden>
         <button type="button" data-set="deg">角度：ラジアン</button>
         <button type="button" data-set="grid">方眼：あり</button>
@@ -154,18 +167,18 @@
     <div class="gr-plot">
       <canvas id="grCanvas"></canvas>
       <div class="gr-zoom">
-        <button type="button" id="grZin" aria-label="拡大">＋</button>
-        <button type="button" id="grZout" aria-label="縮小">−</button>
-        <button type="button" id="grHome" aria-label="元の大きさ">⌂</button>
+        <button type="button" id="grZin" aria-label="拡大"><svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg></button>
+        <button type="button" id="grZout" aria-label="縮小"><svg class="ic" aria-hidden="true"><use href="#ic-minus"/></svg></button>
+        <button type="button" id="grHome" aria-label="元の大きさ"><svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg></button>
       </div>
     </div>
     <div class="gr-bar">
-      <button type="button" class="gr-ibtn" id="grAdd" aria-label="式を足す">＋</button>
+      <button type="button" class="gr-ibtn" id="grAdd" aria-label="式を足す"><svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg></button>
       <span class="gr-gap"></span>
-      <button type="button" class="gr-ibtn" id="grUndo" aria-label="もとに戻す">↶</button>
-      <button type="button" class="gr-ibtn" id="grRedo" aria-label="やり直す">↷</button>
+      <button type="button" class="gr-ibtn" id="grUndo" aria-label="もとに戻す"><svg class="ic" aria-hidden="true"><use href="#ic-undo"/></svg></button>
+      <button type="button" class="gr-ibtn" id="grRedo" aria-label="やり直す"><svg class="ic" aria-hidden="true"><use href="#ic-redo"/></svg></button>
       <span class="gr-gap"></span>
-      <button type="button" class="gr-ibtn" id="grFold" aria-label="キーボードをしまう">⌄</button>
+      <button type="button" class="gr-ibtn" id="grFold" aria-label="キーボードをしまう"><svg class="ic" aria-hidden="true"><use href="#ic-down"/></svg></button>
     </div>
     <div class="gr-list" id="grList"></div>
     <div class="gr-keys" id="grKeys"></div>
@@ -184,7 +197,7 @@
       <div class="intro-pref">
         <b>起動アニメーション</b>
         <div class="seg" id="introPref"></div>
-        <button type="button" class="btn" id="introPreview">▶ 見てみる</button>
+        <button type="button" class="btn" id="introPreview">見てみる</button>
       </div>
       <button type="button" class="btn glow" id="btnHelpClose">はじめる</button>
     </div>
@@ -193,15 +206,16 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="ghost" id="ghost" hidden></div>
 
-  <script src="js/format.js?v=202611050526"></script>
-  <script src="js/numlab.js?v=202611050526"></script>
-  <script src="js/calc.js?v=202611050526"></script>
-  <script src="js/blobs.js?v=202611050526"></script>
-  <script src="js/inspector.js?v=202611050526"></script>
-  <script src="js/holo.js?v=202611050526"></script>
-  <script src="js/game.js?v=202611050526"></script>
-  <script src="js/graph.js?v=202611050526"></script>
-  <script src="js/intro.js?v=202611050526"></script>
-  <script src="js/app.js?v=202611050526"></script>
+  <script src="js/format.js?v=202612250144"></script>
+  <script src="js/numlab.js?v=202612250144"></script>
+  <script src="js/calc.js?v=202612250144"></script>
+  <script src="js/glass.js?v=202612250144"></script>
+  <script src="js/blobs.js?v=202612250144"></script>
+  <script src="js/inspector.js?v=202612250144"></script>
+  <script src="js/holo.js?v=202612250144"></script>
+  <script src="js/game.js?v=202612250144"></script>
+  <script src="js/graph.js?v=202612250144"></script>
+  <script src="js/intro.js?v=202612250144"></script>
+  <script src="js/app.js?v=202612250144"></script>
 </body>
 </html>

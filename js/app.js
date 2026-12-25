@@ -12,6 +12,8 @@
   const hint = $('hint');
 
   const world = new MS.World(canvas);
+  world.floorPad = 46; // 黒い床に、ガラスの粒が少し映りこむ
+  const icon = (n) => `<svg class="ic" aria-hidden="true"><use href="#ic-${n}"/></svg>`;
 
   /* ---------- トースト ---------- */
   let toastTimer;
@@ -251,9 +253,9 @@
     const A = a.value, B = b.value;
     picker.innerHTML =
       `<div class="op-head"><span class="pv" style="--h:${a.hue}">${MS.short(A)}</span>` +
-      `<button type="button" class="op-swap" data-swap title="入れ替え">⇄</button>` +
+      `<button type="button" class="op-swap" data-swap title="入れ替え" aria-label="入れ替え">${icon('swap')}</button>` +
       `<span class="pv" style="--h:${b.hue}">${MS.short(B)}</span>` +
-      `<button type="button" class="op-x" data-cancel aria-label="やめる">✕</button></div>` +
+      `<button type="button" class="op-x" data-cancel aria-label="やめる">${icon('x')}</button></div>` +
       `<div class="op-grid">` +
       OPS.map((o, i) => {
         const r = MS.clean(o.f(A, B));
@@ -273,8 +275,8 @@
     const y = Math.round(Math.max(8, Math.min(world.h - ph - 8, my - ph)));
     picker.style.transform = `translate(${x}px, ${y}px)`;
   }
-  function closePicker() { pick = null; picker.hidden = true; }
-  world.onFrame = positionPicker;
+  function closePicker() { pick = world.front = null; picker.hidden = true; }
+  world.onFrame = () => { positionPicker(); world.front = pick && pick.a;  world.backdrop = MS.short(calc.value); };
 
   picker.addEventListener('click', (e) => {
     const t = e.target.closest('button');
@@ -297,7 +299,7 @@
   $('btnGravity').addEventListener('click', (e) => {
     world.gravity = !world.gravity;
     e.currentTarget.setAttribute('aria-pressed', String(!world.gravity));
-    e.currentTarget.textContent = world.gravity ? '⟡ 無重力' : '⟡ 重力';
+    e.currentTarget.textContent = world.gravity ? '無重力' : '重力';
     if (!world.gravity) for (const b of world.blobs) for (const p of b.pts) { p.oy = p.y + 1.5 + Math.random(); }
     toast(world.gravity ? '重力 ON' : '無重力 — ふわふわ漂います');
   });
@@ -318,7 +320,7 @@
   function setTiltUI() {
     const b = $('holoTilt');
     b.setAttribute('aria-pressed', String(!!holo.tiltWanted));
-    b.textContent = holo.tiltWanted ? '📱 傾き ON' : '📱 傾き';
+    b.textContent = holo.tiltWanted ? '傾き オン' : '傾き';
   }
   function tryTilt() {
     holo.enableTilt().then((ok) => {
@@ -458,7 +460,7 @@
     graph.show();
   });
 
-  /* ---------- 履歴の一覧 (🕘) ---------- */
+  /* ---------- 履歴の一覧 ---------- */
   (function historyPanel() {
     const panel = $('histPanel'), list = $('histList'), btn = $('btnHistory');
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -471,8 +473,8 @@
       list.innerHTML = calc.history.map((h, i) =>
         `<div class="hp-row">` +
           `<button type="button" class="hp-main" data-i="${i}"><span>${esc(MS.prettyExpr(h.expr))} =</span><b>${esc(MS.fmt(h.v))}</b></button>` +
-          `<button type="button" class="hp-act" data-i="${i}" data-act="puni" aria-label="ぷにする">◉</button>` +
-          `<button type="button" class="hp-act" data-i="${i}" data-act="look" aria-label="調べる">🔍</button>` +
+          `<button type="button" class="hp-act" data-i="${i}" data-act="puni" aria-label="ぷにする">${icon('drop')}</button>` +
+          `<button type="button" class="hp-act" data-i="${i}" data-act="look" aria-label="調べる">${icon('look')}</button>` +
         `</div>`).join('');
     }
     function open(on) {

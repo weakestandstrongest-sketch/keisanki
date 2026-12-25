@@ -171,7 +171,7 @@ window.MS = window.MS || {};
     html += card('べき乗・累乗根', chips(powers));
 
     html += card('偶然から生む',
-      `<div class="rand-row"><button type="button" class="btn" data-act="rand">🎲 ${isInt && v >= 1 ? `1〜${esc(fmt(v))} から` : `0〜${esc(fmt(v))} の範囲で`}ひとつ</button></div><div class="chips" data-slot="rand"></div>`);
+      `<div class="rand-row"><button type="button" class="btn" data-act="rand">${isInt && v >= 1 ? `1〜${esc(fmt(v))} から` : `0〜${esc(fmt(v))} の範囲で`}ひとつ</button></div><div class="chips" data-slot="rand"></div>`);
     return html;
   }
 
@@ -188,7 +188,7 @@ window.MS = window.MS || {};
     const T = lab.isInt(v) && v >= 1 ? Math.min(v, 100000) : 100;
     html += card('確率の実験',
       `<div class="seg" data-seg="mode"><button type="button" class="on" data-m="coin">コイン</button><button type="button" data-m="dice">サイコロ</button></div>` +
-      `<div class="rand-row"><button type="button" class="btn" data-act="trial">▶ ${esc(fmt(T))} 回 試す</button></div>` +
+      `<div class="rand-row"><button type="button" class="btn" data-act="trial">${esc(fmt(T))} 回 試す</button></div>` +
       `<div class="chart" data-chart="trial"></div><div class="chips" data-slot="trial"></div>`,
       lab.isInt(v) && v >= 1 ? `<b>${esc(fmt(T))}</b> 回 投げると、確率はどこへ近づく?` : 'この数は回数にできないので 100 回で試します。');
 
@@ -287,7 +287,7 @@ window.MS = window.MS || {};
     return g + '</svg>';
   }
 
-  const C1 = '#5ef1ff', C2 = '#b48cff', C3 = '#ff6bd6', C4 = '#ffd36b';
+  const C1 = '#f5f5f7', C2 = '#8db4cf', C3 = '#cf9f8d', C4 = '#cfc08d';
 
   /* ================= インスペクタ本体 ================= */
   class Inspector {
@@ -326,11 +326,11 @@ window.MS = window.MS || {};
       const tabs = [['decompose', '分解'], ['convert', '変換'], ['generate', '生成'], ['simulate', 'シミュ'], ['visualize', '可視化']];
       this.root.innerHTML =
         `<div class="insp-head">` +
-          `<div class="insp-top">${this.stack.length ? `<button type="button" class="ibtn" data-act="back" aria-label="戻る">‹ ${esc(MS.short(this.stack[this.stack.length - 1]))}</button>` : '<span class="insp-label">NUMBER</span>'}` +
-          `<button type="button" class="ibtn" data-act="close" aria-label="閉じる">✕</button></div>` +
+          `<div class="insp-top">${this.stack.length ? `<button type="button" class="ibtn" data-act="back" aria-label="戻る">‹ ${esc(MS.short(this.stack[this.stack.length - 1]))}</button>` : '<span class="insp-label">調べている数</span>'}` +
+          `<button type="button" class="ibtn" data-act="close" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#ic-x"/></svg></button></div>` +
           `<div class="insp-num" style="--h:${MS.blobHue(v)}">${esc(fmt(v))}</div>` +
           `<div class="insp-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` +
-          `<div class="insp-actions"><button type="button" class="btn glow" data-act="puni">◉ ぷに化</button><button type="button" class="btn" data-act="calc">⌨ 計算機へ</button></div>` +
+          `<div class="insp-actions"><button type="button" class="btn glow" data-act="puni">ぷに化</button><button type="button" class="btn" data-act="calc">計算機へ</button></div>` +
         `</div>` +
         `<nav class="insp-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${k === this.tab ? 'on' : ''}" aria-selected="${k === this.tab}">${t}</button>`).join('')}</nav>` +
         `<div class="insp-body">${this.body()}</div>`;
@@ -444,7 +444,7 @@ window.MS = window.MS || {};
       }
       const expect = 100 / faces;
       const labels = dice ? ['1', '2', '3', '4', '5', '6'] : ['表', '裏'];
-      const colors = [C1, C2, C3, C4, '#7dffa8', '#ff9a6b'];
+      const colors = [C1, C2, C3, C4, '#8dcfa6', '#a79bd6'];
       const bars = counts.map((c, i) => ({ v: c, label: labels[i], color: colors[i], top: (c / T * 100).toFixed(1) + '%' }));
       const el = this.$('[data-chart="trial"]');
       el.innerHTML = barChart(bars) +
@@ -501,7 +501,7 @@ window.MS = window.MS || {};
         const bx = (b % blockCols) * (bs + gap) + 2, by = Math.floor(b / blockCols) * (bs + gap) + 2;
         const x = bx + (k % 10) * cell + cell / 2, y = by + Math.floor(k / 10) * cell + cell / 2;
         const isPart = i === full;
-        ctx.fillStyle = `hsla(${hue + (b * 9) % 60},100%,${isPart ? 55 : 70}%,${isPart ? 0.5 : 0.95})`;
+        ctx.fillStyle = `hsla(${hue},28%,${isPart ? 58 : 80}%,${isPart ? 0.5 : 0.95})`;
         ctx.beginPath(); ctx.arc(x, y, (cell * 0.38) * (isPart ? Math.sqrt(part) : 1), 0, Math.PI * 2); ctx.fill();
       }
       const note = this.$('[data-slot="dots"]');
@@ -575,7 +575,7 @@ window.MS = window.MS || {};
       let maxW = 0, maxH = 0;
       for (const [a, b] of pairs) { maxW = Math.max(maxW, b / Math.sqrt(n)); maxH = Math.max(maxH, a / Math.sqrt(n)); }
       const s = Math.min((W - 2 * P) / maxW, (H - 2 * P - 14) / Math.max(maxH, 1));
-      const colors = [C1, C2, C3, C4, '#7dffa8', '#ff9a6b'];
+      const colors = [C1, C2, C3, C4, '#8dcfa6', '#a79bd6'];
       let g = `<svg viewBox="0 0 ${W} ${H}" class="svg-chart" role="img">`;
       pairs.forEach(([a, b], i) => {
         const w = b / Math.sqrt(n) * s, h = a / Math.sqrt(n) * s;
@@ -598,7 +598,7 @@ window.MS = window.MS || {};
       const el = this.$('[data-chart="rainbow"]');
       if (!el) return;
       const digits = String(MS.clean(Math.abs(this.value))).replace(/[^0-9]/g, '').slice(0, 24).split('').map(Number);
-      const bars = digits.map((d) => ({ v: d + 0.15, label: String(d), color: `hsl(${200 + d * 18},100%,65%)` }));
+      const bars = digits.map((d) => ({ v: d + 0.15, label: String(d), color: `hsl(0,0%,${88 - d * 5}%)` }));
       el.innerHTML = barChart(bars, { h: 120 });
     }
 
