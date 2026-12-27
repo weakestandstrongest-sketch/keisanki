@@ -118,6 +118,7 @@ window.MS = window.MS || {};
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       this.dirty = true; this.ok = true;
+      addEventListener('hibi:sky', () => { this.dirty = true; }); // ひび手帳の空の色が変わったら、背景を描き直す
     }
 
     resize(w, h, dpr) {
@@ -210,13 +211,32 @@ window.MS = window.MS || {};
     }
   }
 
+  /** ひび手帳の「光」の中で開いたとき：画面全体の空の、この場所のぶんを描く（--hs1〜 は、ひび手帳が入れる）。ふだんは何もしないで false */
+  MS.paintSky = function (g, w, h, el) {
+    const root = document.documentElement; if (!root.classList.contains('hkin')) return false;
+    const v = (k) => root.style.getPropertyValue(k).trim(), H = parseFloat(v('--hk-h')) || innerHeight, r = el ? el.getBoundingClientRect() : { top: 0, left: 0 };
+    const y0 = -(r.top + (parseFloat(v('--hk-top')) || 0)), x0 = -r.left;
+    const c = [v('--hs1'), v('--hs2'), v('--hs3'), v('--hsl')]; if (c.some((x) => !x)) return false;
+    const lg = g.createLinearGradient(0, y0, 0, y0 + H);
+    lg.addColorStop(0, c[0]); lg.addColorStop(0.22, c[1]); lg.addColorStop(0.45, c[2]); lg.addColorStop(0.74, '#000');
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    const sx = x0 + innerWidth * (parseFloat(v('--hsx')) || 80) / 100, sy = y0 + H * (parseFloat(v('--hsy')) || 14) / 100;
+    const rg = g.createRadialGradient(sx, sy, 0, sx, sy, 250), m = c[3].match(/[\d.]+/g) || [0, 0, 0, 0];
+    rg.addColorStop(0, c[3]); rg.addColorStop(1, `rgba(${m[0]},${m[1]},${m[2]},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    return true;
+  };
+
   /** 黒い背景と、うしろの大きな数 */
   MS.paintBackdrop = function (g, w, h, dpr, from, to, fade) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-    const lg = g.createRadialGradient(w / 2, h * 0.44, 0, w / 2, h * 0.44, h * 0.44); // 上のふちでは真っ黒になり、見出しとつながる
-    lg.addColorStop(0, '#0e0e10'); lg.addColorStop(1, '#000');
-    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    g.globalAlpha = 1;
+    if (!MS.paintSky(g, w, h, document.querySelector('.stage'))) {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      const lg = g.createRadialGradient(w / 2, h * 0.44, 0, w / 2, h * 0.44, h * 0.44); // 上のふちでは真っ黒になり、見出しとつながる
+      lg.addColorStop(0, '#0e0e10'); lg.addColorStop(1, '#000');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    }
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const one = (t, a, dy) => {
       if (!t || a <= 0) return;
@@ -225,7 +245,8 @@ window.MS = window.MS || {};
       const fs = Math.min(h * 0.52, 100 * w * 0.86 / g.measureText(t).width);
       g.font = face.replace('100px', fs + 'px');
       const y = h * 0.44 + dy, fg = g.createLinearGradient(0, y - fs * 0.4, 0, y + fs * 0.42);
-      fg.addColorStop(0, '#3a3a3e'); fg.addColorStop(1, '#141416');
+      const sky = document.documentElement.classList.contains('hkin');
+      fg.addColorStop(0, sky ? 'rgba(255,255,255,.2)' : '#3a3a3e'); fg.addColorStop(1, sky ? 'rgba(255,255,255,.03)' : '#141416');
       g.globalAlpha = a; g.fillStyle = fg; g.fillText(t, w / 2, y);
     };
     const e = 1 - Math.pow(1 - fade, 3);

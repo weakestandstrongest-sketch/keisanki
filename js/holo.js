@@ -399,8 +399,7 @@ window.MS = window.MS || {};
       bgr.addColorStop(0, '#0c0c0e');
       bgr.addColorStop(0.55, '#050506');
       bgr.addColorStop(1, '#000');
-      g.fillStyle = bgr;
-      g.fillRect(0, 0, this.w, this.h);
+      if (!document.documentElement.classList.contains('hkin')) { g.fillStyle = bgr; g.fillRect(0, 0, this.w, this.h); }
       for (const [sx, sy, r, a] of this.stars) {
         g.fillStyle = `rgba(200,190,255,${(0.15 + 0.5 * a * (0.6 + 0.4 * Math.sin(this.t * 1.3 + a * 20))) * fx.stars})`;
         g.fillRect(sx * this.w, sy * this.h, r, r);

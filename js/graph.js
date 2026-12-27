@@ -785,7 +785,7 @@ window.MS = window.MS || {};
       const g = this.g, W = this.W, H = this.H, v = this.state.view;
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      if (!MS.paintSky(g, W, H, this.g.canvas)) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
       this.drawGrid();
       this.marks = [];
       const info = this.info || [];
